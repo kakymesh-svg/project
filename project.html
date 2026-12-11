@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BrightBot — Study Chat</title>
+<style>
+:root{--ink:#17233d;--muted:#65718a;--blue:#4568e8;--purple:#8056d9;--pink:#ef6aa8;--bg:#f4f6ff;--card:#fff;--line:#e4e8f4}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#eef3ff,#fbf0fa 55%,#effbf8);color:var(--ink);font:15px/1.5 Arial,sans-serif;min-height:100vh;display:flex}
+.sidebar{width:245px;background:linear-gradient(180deg,#243d83,#563b91);color:white;padding:20px 15px;display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#ffcf6e,#ff7da8);display:grid;place-items:center;color:#38234e;font-size:21px}
+.newchat{border:1px solid #ffffff65;background:#ffffff18;color:white;padding:12px;border-radius:12px;text-align:left;font-weight:700;cursor:pointer}
+.side-label{font-size:11px;letter-spacing:1.2px;color:#d8d7ff;margin:8px 5px 0}
+.topic{border:0;background:transparent;color:#f3f1ff;text-align:left;padding:8px;border-radius:8px;cursor:pointer}
+.topic:hover,.newchat:hover{background:#ffffff2b}
+.side-bottom{margin-top:auto;color:#e0dcff;font-size:12px}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:65px;background:#ffffffb8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 25px;font-weight:700}
+.topbar small{font-weight:400;color:var(--muted);margin-left:9px}
+.chat{flex:1;overflow:auto;padding:26px 18px}
+.welcome{max-width:760px;margin:5vh auto 25px;text-align:center}
+.welcome .spark{font-size:34px}
+.welcome h1{font-size:clamp(25px,4vw,36px);margin:8px 0;color:#283c80}
+.welcome p{color:var(--muted);margin:0 0 23px}
+.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left}
+.suggestion{background:#ffffffd9;border:1px solid var(--line);padding:13px;border-radius:13px;color:#34446d;cursor:pointer}
+.suggestion b{display:block;color:#334b9d;margin-bottom:3px}
+.messages{max-width:780px;margin:auto}
+.message{display:flex;gap:12px;margin:18px auto;align-items:flex-start}
+.avatar{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;flex:0 0 34px;font-weight:800;color:white}
+.user .avatar{background:linear-gradient(135deg,#ef6aa8,#9a63d7)}
+.bot .avatar{background:linear-gradient(135deg,#426de8,#22b7ad)}
+.bubble{background:#fff;padding:12px 15px;border:1px solid var(--line);border-radius:4px 15px 15px 15px;box-shadow:0 3px 12px #34446d0b;white-space:pre-wrap;overflow-wrap:anywhere;max-width:calc(100% - 46px)}
+.user .bubble{background:#edf0ff;border-color:#dce2ff}
+.composer-wrap{padding:12px 18px 22px}
+.composer{max-width:780px;margin:auto;background:white;border:1px solid #dce1f0;border-radius:18px;padding:9px 10px 9px 16px;display:flex;gap:10px;align-items:flex-end;box-shadow:0 8px 28px #43538c16}
+textarea{flex:1;resize:none;max-height:140px;min-height:28px;background:transparent;color:var(--ink);border:0;outline:0;font:15px Arial;padding:7px}
+.send{width:40px;height:40px;border:0;border-radius:13px;background:linear-gradient(135deg,var(--blue),var(--purple));color:white;font-size:21px;cursor:pointer}
+.hint{text-align:center;color:var(--muted);font-size:11px;margin:8px auto 0;max-width:780px}
+@media(max-width:650px){.sidebar{width:66px;padding:14px 8px;align-items:center}.brand span,.newchat span,.side-label,.topic,.side-bottom{display:none}.newchat{width:46px;text-align:center;padding:11px 0}.topbar{padding:0 14px}.chat{padding:16px 12px}.suggestions{grid-template-columns:1fr}.welcome{margin-top:3vh}}
+
+.visual-gallery{max-width:900px;margin:26px auto 10px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;text-align:left}
+.visual-card{overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 5px 18px #34446d10}
+.visual-art{height:112px;display:grid;place-items:center;overflow:hidden}
+.visual-art svg{width:100%;height:100%;display:block}
+.visual-card b{display:block;padding:9px 10px 11px;color:#334b9d;font-size:13px}
+.gallery-label{max-width:900px;margin:24px auto 9px;text-align:left;color:#53628b;font-size:12px;font-weight:800;letter-spacing:1px}
+@media(max-width:760px){.visual-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.visual-card:last-child{grid-column:span 2}.visual-art{height:125px}}
+
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand"><div class="logo">✦</div><span>BrightBot</span></div>
+  <button class="newchat" id="newChat">＋ <span>New chat</span></button>
+  <div class="side-label">TRY A SUBJECT</div>
+  <button class="topic" data-prompt="Solve 3x + 5 = 20">📐 Mathematics</button>
+  <button class="topic" data-prompt="What is photosynthesis?">🧪 Science</button>
+  <button class="topic" data-prompt="Give me three causes of soil erosion">🌍 Geography</button>
+  <button class="topic" data-prompt="Explain the causes of the French Revolution">📚 History</button>
+  <div class="side-bottom">A colourful learning chatbot demo</div>
+</aside>
+<main>
+  <div class="topbar">BrightBot <small>Study assistant · Demo</small></div>
+  <section class="chat" id="chatArea">
+    <div class="welcome" id="welcome">
+      <div class="spark">🌈✨</div>
+      <h1>What shall we learn today?</h1>
+      <p>Ask a question or try one of these examples.</p>
+      <div class="suggestions">
+        <button class="suggestion" data-prompt="Solve 24 × 6"><b>📐 Mathematics</b>Solve 24 × 6</button>
+        <button class="suggestion" data-prompt="What is photosynthesis?"><b>🌱 Science</b>Explain photosynthesis</button>
+        <button class="suggestion" data-prompt="What is a noun?"><b>✍️ English</b>What is a noun?</button>
+        <button class="suggestion" data-prompt="Name three resources found in Kenya"><b>🌍 Social studies</b>Resources in Kenya</button>
+      </div>
+
+      <div class="gallery-label">EXPLORE WITH BRIGHTBOT</div>
+      <div class="visual-gallery" aria-label="BrightBot topics">
+        <article class="visual-card">
+          <div class="visual-art">
+            <svg viewBox="0 0 180 112" role="img" aria-label="Friendly AI robot illustration">
+              <defs><linearGradient id="robotbg" x2="1" y2="1"><stop stop-color="#dce8ff"/><stop offset="1" stop-color="#f3dcff"/></linearGradient></defs>
+              <rect width="180" height="112" fill="url(#robotbg)"/>
+              <circle cx="90" cy="56" r="43" fill="#9ab7ff" opacity=".35"/>
+              <path d="M90 15v10" stroke="#586bdc" stroke-width="4" stroke-linecap="round"/><circle cx="90" cy="12" r="5" fill="#ffb85c"/>
+              <rect x="49" y="29" width="82" height="62" rx="19" fill="#fff" stroke="#617be6" stroke-width="4"/>
+              <rect x="61" y="43" width="58" height="29" rx="12" fill="#263d83"/>
+              <circle cx="77" cy="57" r="5" fill="#7ff1e3"/><circle cx="103" cy="57" r="5" fill="#7ff1e3"/>
+              <path d="M79 79q11 8 22 0" fill="none" stroke="#ef6aa8" stroke-width="4" stroke-linecap="round"/>
+              <path d="M49 53H38m93 0h11" stroke="#617be6" stroke-width="5" stroke-linecap="round"/>
+            </svg>
+          </div><b>AI Robots</b>
+        </article>
+        <article class="visual-card">
+          <div class="visual-art">
+            <svg viewBox="0 0 180 112" role="img" aria-label="Colourful open books illustration">
+              <defs><linearGradient id="bookbg" x2="1" y2="1"><stop stop-color="#fff0d4"/><stop offset="1" stop-color="#ffd8e8"/></linearGradient></defs>
+              <rect width="180" height="112" fill="url(#bookbg)"/>
+              <path d="M25 38q32-12 65 5v49q-33-17-65-5z" fill="#fff" stroke="#e58aab" stroke-width="3"/>
+              <path d="M155 38q-32-12-65 5v49q33-17 65-5z" fill="#fff" stroke="#e58aab" stroke-width="3"/>
+              <path d="M90 43v49" stroke="#e58aab" stroke-width="3"/>
+              <path d="M37 52q20-7 39 1M37 64q20-7 39 1M104 53q20-7 39-1M104 65q20-7 39-1" stroke="#8c9ee8" stroke-width="3" stroke-linecap="round"/>
+              <path d="M72 29l18-14 18 14-18 12z" fill="#ffca65"/>
+            </svg>
+          </div><b>Books & Learning</b>
+        </article>
+        <article class="visual-card">
+          <div class="visual-art">
+            <svg viewBox="0 0 180 112" role="img" aria-label="Planet and stars in space">
+              <defs><linearGradient id="spacebg" x2="1" y2="1"><stop stop-color="#19285f"/><stop offset="1" stop-color="#7046a8"/></linearGradient></defs>
+              <rect width="180" height="112" fill="url(#spacebg)"/>
+              <g fill="#fff"><circle cx="25" cy="22" r="2"/><circle cx="145" cy="19" r="2"/><circle cx="151" cy="82" r="2"/><circle cx="39" cy="88" r="2"/><path d="M117 32l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g>
+              <ellipse cx="88" cy="62" rx="54" ry="17" fill="none" stroke="#a9d7ff" stroke-width="5" transform="rotate(-18 88 62)"/>
+              <circle cx="88" cy="58" r="28" fill="#ffb66b"/>
+              <path d="M67 47q22-18 39 1t-8 34q-25 5-31-15z" fill="#f17d9e"/>
+              <path d="M68 54q16 7 34-2" fill="none" stroke="#ffe1a8" stroke-width="5" opacity=".8"/>
+            </svg>
+          </div><b>Space & Galaxy</b>
+        </article>
+        <article class="visual-card">
+          <div class="visual-art">
+            <svg viewBox="0 0 180 112" role="img" aria-label="Science flask and bubbles">
+              <defs><linearGradient id="scibg" x2="1" y2="1"><stop stop-color="#d9fff5"/><stop offset="1" stop-color="#dce8ff"/></linearGradient></defs>
+              <rect width="180" height="112" fill="url(#scibg)"/>
+              <path d="M73 19h34M82 19v32L56 88q-5 9 8 9h52q13 0 7-11l-25-35V19" fill="#fff" stroke="#4d8fc4" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M68 75q22-12 45 0l12 16q3 6-8 6H64q-10 0-6-8z" fill="#4bd4b4"/>
+              <circle cx="75" cy="67" r="4" fill="#4bd4b4"/><circle cx="105" cy="59" r="5" fill="#4bd4b4"/>
+              <circle cx="132" cy="31" r="8" fill="#ffbd67" opacity=".9"/><circle cx="44" cy="34" r="5" fill="#9b83e8"/>
+            </svg>
+          </div><b>Science Lab</b>
+        </article>
+        <article class="visual-card">
+          <div class="visual-art">
+            <svg viewBox="0 0 180 112" role="img" aria-label="Game controller illustration">
+              <defs><linearGradient id="gamebg" x2="1" y2="1"><stop stop-color="#e2ddff"/><stop offset="1" stop-color="#ffdced"/></linearGradient></defs>
+              <rect width="180" height="112" fill="url(#gamebg)"/>
+              <path d="M48 38q-13 0-18 18l-8 27q-4 17 12 17 8 0 17-12l9-10h40l9 10q9 12 17 12 16 0 12-17l-8-27q-5-18-18-18z" fill="#5b54b7" stroke="#38357e" stroke-width="4"/>
+              <path d="M49 54v25m-12-12h24" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="119" cy="59" r="6" fill="#ffcf69"/><circle cx="133" cy="74" r="6" fill="#75e6d3"/>
+              <circle cx="119" cy="85" r="4" fill="#ff8eaf"/>
+            </svg>
+          </div><b>Gaming</b>
+        </article>
+      </div>
+    </div>
+    <div class="messages" id="messages"></div>
+  </section>
+  <div class="composer-wrap">
+    <form class="composer" id="chatForm">
+      <textarea id="prompt" rows="1" placeholder="Ask BrightBot a question..." aria-label="Ask BrightBot"></textarea>
+      <button class="send" type="submit" aria-label="Send">↑</button>
+    </form>
+    <div class="hint">BrightBot is a learning demo. Check important answers with your teacher or textbook.</div>
+  </div>
+</main>
+<script>
+const KEY='brightBotStudyHistory';
+const messagesEl=document.getElementById('messages'),welcome=document.getElementById('welcome');
+const promptBox=document.getElementById('prompt'),chatArea=document.getElementById('chatArea');
+function history(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+function save(items){localStorage.setItem(KEY,JSON.stringify(items))}
+function add(role,text,store=true){
+ welcome.style.display='none';
+ const row=document.createElement('div');row.className='message '+role;
+ const av=document.createElement('div');av.className='avatar';av.textContent=role==='user'?'YOU':'✦';
+ const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;
+ row.append(av,bubble);messagesEl.append(row);
+ if(store){const h=history();h.push({role,text});save(h)}
+ chatArea.scrollTop=chatArea.scrollHeight;
+}
+function mathAnswer(q){
+ const s=q.replace(/,/g,'').replace(/[?=]/g,' ').trim();
+ // Evaluate only simple arithmetic expressions made of numbers and arithmetic operators.
+ const candidates=s.match(/-?\d+(?:\.\d+)?(?:\s*[\+\-*\/×÷]\s*-?\d+(?:\.\d+)?)+/g);
+ if(!candidates)return null;
+ const expr=candidates.sort((a,b)=>b.length-a.length)[0];
+ const safe=expr.replace(/×/g,'*').replace(/÷/g,'/');
+ if(!/^[\d\s.+*/-]+$/.test(safe))return null;
+ try{
+   const result=Function('"use strict";return ('+safe+')')();
+   if(!Number.isFinite(result))return 'That calculation is not defined.';
+   return 'Let’s solve it step by step:\n'+expr+' = '+Number(result.toFixed(8))+'\n\nAnswer: '+Number(result.toFixed(8));
+ }catch{return null}
+}
+function answer(q){
+ const t=q.toLowerCase().trim();
+ const calc=mathAnswer(q);if(calc)return calc;
+ let m;
+ if((m=t.match(/solve\s+(-?\d+(?:\.\d+)?)\s*x\s*([+-])\s*(-?\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)/))){
+   const a=Number(m[1]),b=Number(m[3])*(m[2]==='-'?-1:1),c=Number(m[4]);
+   if(a!==0){const x=(c-b)/a;return 'Let’s solve:\n'+a+'x '+(b<0?'- '+Math.abs(b):'+ '+b)+' = '+c+'\n1. Subtract '+b+' from both sides.\n2. Divide both sides by '+a+'.\n\nx = '+Number(x.toFixed(8));}
+ }
+ if(/photosynthesis/.test(t))return 'Photosynthesis is the process by which green plants use sunlight, water and carbon dioxide to make their food. Oxygen is released during the process.';
+ if(/\bnoun\b/.test(t))return 'A noun is a naming word. It names a person, place, animal or thing. Examples: teacher, Nairobi, dog and book.';
+ if(/soil erosion/.test(t))return 'Three causes of soil erosion are:\n1. Heavy rainfall and surface runoff.\n2. Removing vegetation (deforestation).\n3. Overgrazing by livestock.';
+ if(/resources.*kenya|kenya.*resources/.test(t))return 'Examples of resources found in Kenya include fertile soil, water, forests, wildlife, minerals and fish.';
+ if(/french revolution/.test(t))return 'Three major causes of the French Revolution were social inequality, financial problems in the government, and ideas about liberty and equal rights.';
+ if(/^(hi|hello|hey)\b/.test(t))return 'Hello! 👋 Welcome to BrightBot. You can ask me a maths, science, English or social studies question.';
+ if(/your name/.test(t))return 'I am BrightBot, your colourful study chatbot demo.';
+ if(/frontend/.test(t))return 'Frontend is the part of a website people see and use. HTML builds its structure, CSS styles it, and JavaScript adds interactions.';
+ if(/backend|bucket|database/.test(t))return 'Backend is the behind-the-scenes part of an app. It can process requests and connect to a database. This demo saves chats in your browser, rather than a remote backend.';
+ if(/thank/.test(t))return 'You are welcome! Keep learning. 🌟';
+ return 'Good question! I can currently help with simple arithmetic, basic algebra, and a few school topics. For a wider range of questions and detailed explanations, this website needs to connect to a real AI service through a secure backend.';
+}
+function send(q){const text=q.trim();if(!text)return;add('user',text);promptBox.value='';promptBox.style.height='auto';setTimeout(()=>add('bot',answer(text)),180)}
+document.getElementById('chatForm').addEventListener('submit',e=>{e.preventDefault();send(promptBox.value)});
+promptBox.addEventListener('input',()=>{promptBox.style.height='auto';promptBox.style.height=Math.min(promptBox.scrollHeight,140)+'px'});
+promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();document.getElementById('chatForm').requestSubmit()}});
+document.querySelectorAll('[data-prompt]').forEach(btn=>btn.addEventListener('click',()=>send(btn.dataset.prompt)));
+document.getElementById('newChat').addEventListener('click',()=>{localStorage.removeItem(KEY);messagesEl.replaceChildren();welcome.style.display='block';promptBox.value='';promptBox.focus()});
+history().forEach(m=>add(m.role,m.text,false));
+</script>
+</body>
+</html>
